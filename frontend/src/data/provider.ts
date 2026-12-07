@@ -6,9 +6,9 @@ import { localProvider } from './localProvider';
  * Single entry point for data access. Components import `dataProvider`; they never import
  * fixtures, parse CSV, or choose a transport.
  *
- * Phase 9 ships in local-demo mode. Phase 8 can switch the source with:
+ * Local demo remains the safe fallback. The Phase 8 integration selects the API with:
  *   VITE_DATA_SOURCE=api
- *   VITE_API_BASE_URL=https://…/api/v1
+ *   VITE_API_BASE_URL=/api/v1
  */
 const requestedSource = import.meta.env.VITE_DATA_SOURCE ?? 'local';
 

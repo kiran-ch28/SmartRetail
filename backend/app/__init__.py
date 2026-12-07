@@ -1,0 +1,1 @@
+"""SmartRetail backend application package."""

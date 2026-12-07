@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { dataProvider } from '../../data/provider';
+import { dataProvider, isLocalDemo } from '../../data/provider';
 import { useAsync } from '../../hooks/useAsync';
 import { formatTimestamp } from '../../lib/format';
 import { PageLoadingState } from '../ui/AsyncStates';
@@ -78,9 +78,13 @@ export function AppShell() {
             <p>
               SmartRetail · Stability-verified customer segmentation ·{' '}
               <Link to="/methodology#data-mode" className="underline hover:text-ink">
-                local demo data
+                {isLocalDemo ? 'local demo data' : 'live API data'}
               </Link>
-              {meta ? ` generated ${formatTimestamp(meta.generatedAt)}` : ''}
+              {meta
+                ? isLocalDemo
+                  ? ` generated ${formatTimestamp(meta.generatedAt)}`
+                  : ` · artifacts dated ${formatTimestamp(meta.generatedAt)}`
+                : ''}
             </p>
             <p className="flex flex-wrap items-center gap-3">
               <Link to="/stability" className="hover:text-ink">

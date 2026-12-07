@@ -12,12 +12,20 @@ const STATUS = [
   { phase: 'Phase 6 — Clustering and model selection', status: 'Implemented', tone: 'positive' as const },
   { phase: 'Phase 7 — Stability verification', status: 'Implemented and executed', tone: 'positive' as const },
   {
-    phase: 'Phase 9 — Frontend dashboard',
-    status: 'Implemented before Phase 8 (local demo data)',
+    phase: 'Phase 8 — Backend and API',
+    status: 'Implemented, tested and connected',
     tone: 'positive' as const,
   },
-  { phase: 'Phase 8 — Backend and API', status: 'Pending', tone: 'attention' as const },
-  { phase: 'Database persistence', status: 'Pending', tone: 'attention' as const },
+  {
+    phase: 'Phase 9 — Frontend dashboard',
+    status: 'Implemented and API-integrated',
+    tone: 'positive' as const,
+  },
+  {
+    phase: 'Database persistence',
+    status: 'Not used — file artifacts',
+    tone: 'neutral' as const,
+  },
   { phase: 'Final integration and end-to-end testing', status: 'Pending', tone: 'attention' as const },
 ];
 
@@ -72,7 +80,7 @@ export function AboutPage() {
           <>
             <Badge tone="brand">Analytics dashboard</Badge>
             <Badge tone="neutral">UCI Online Retail · 352</Badge>
-            <Badge tone="positive">Phase 7 complete</Badge>
+            <Badge tone="positive">Phase 8 complete</Badge>
           </>
         }
       />
@@ -228,7 +236,7 @@ export function AboutPage() {
 
         <SectionCard
           title="Implementation status"
-          description="Phase 9 was intentionally implemented before Phase 8."
+          description="Phase 9 was implemented first, then connected to the Phase 8 API."
         >
           <div className="overflow-x-auto">
             <table className="table-base">
@@ -253,9 +261,9 @@ export function AboutPage() {
             </table>
           </div>
           <p className="border-t border-line px-4 py-2.5 text-[0.68rem] leading-relaxed text-muted">
-            The frontend is complete enough for demonstration in local-data mode, but it is not
-            connected to a live API. Backend endpoints, database persistence and final integration
-            are outstanding.
+            The Phase 8 API serves every frontend data operation from the processed artifacts and
+            validates the saved model at startup. Local demo mode remains a fallback. No database
+            was required; final end-to-end sign-off remains outstanding.
           </p>
         </SectionCard>
       </div>

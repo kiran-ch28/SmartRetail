@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { isLocalDemo } from '../../data/provider';
 import type { DatasetMeta } from '../../data/types';
 import { formatDate } from '../../lib/format';
 import { useTheme } from '../../lib/theme';
@@ -86,12 +87,16 @@ export function Topbar({ meta, onOpenMenu }: TopbarProps) {
           )}
           <Link
             to="/methodology#data-mode"
-            className="chip bg-warning-soft text-warning"
-            title="This build serves generated fixtures, not a live backend."
+            className={`chip ${isLocalDemo ? 'bg-warning-soft text-warning' : 'bg-positive-soft text-positive'}`}
+            title={
+              isLocalDemo
+                ? 'This build serves generated fixtures, not the live backend.'
+                : 'This build is served by the read-only Phase 8 API.'
+            }
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-            <span className="hidden sm:inline">Local demo</span>
-            <span className="sm:hidden">Demo</span>
+            <span className="hidden sm:inline">{isLocalDemo ? 'Local demo' : 'Live API'}</span>
+            <span className="sm:hidden">{isLocalDemo ? 'Demo' : 'Live'}</span>
           </Link>
           <button
             type="button"

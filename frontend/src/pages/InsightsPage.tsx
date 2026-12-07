@@ -3,7 +3,7 @@ import { InsightCard } from '../components/insights/InsightCard';
 import { Badge } from '../components/ui/Badge';
 import { ErrorState, PageLoadingState } from '../components/ui/AsyncStates';
 import { PageHeader } from '../components/ui/PageHeader';
-import { dataProvider } from '../data/provider';
+import { dataProvider, isLocalDemo } from '../data/provider';
 import type { DatasetMeta, Insight } from '../data/types';
 import { useAsync } from '../hooks/useAsync';
 import { formatTimestamp } from '../lib/format';
@@ -59,7 +59,8 @@ export function InsightsPage() {
             <Badge tone="positive">Measured values cited</Badge>
             <Badge tone="attention">Actions untested</Badge>
             <Badge tone="neutral">
-              Fixtures generated {formatTimestamp(data.meta.generatedAt)}
+              {isLocalDemo ? 'Fixtures generated' : 'API payload from'}{' '}
+              {formatTimestamp(data.meta.generatedAt)}
             </Badge>
           </>
         }

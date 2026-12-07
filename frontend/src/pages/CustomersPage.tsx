@@ -7,7 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { EmptyState, ErrorState } from '../components/ui/AsyncStates';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Pagination } from '../components/ui/Pagination';
-import { dataProvider } from '../data/provider';
+import { dataProvider, isLocalDemo } from '../data/provider';
 import type { ClusterId, Customer, CustomerSortKey, SortDirection } from '../data/types';
 import { useAsync } from '../hooks/useAsync';
 import { DEFAULT_PAGE_SIZE } from '../lib/customers';
@@ -154,8 +154,10 @@ export function CustomersPage() {
       <p className="mt-3 text-[0.68rem] leading-relaxed text-muted">
         One row per customer. Recency is measured against the reference date; Frequency counts
         distinct invoices; Monetary sums retained line amounts. Search matches the numeric
-        Customer ID or the descriptive segment name. Records are served from local fixtures
-        generated from the Phase 6 outputs.
+        Customer ID or the descriptive segment name.{' '}
+        {isLocalDemo
+          ? 'Records are served from local fixtures generated from the Phase 6 outputs.'
+          : 'Records are served by the read-only Phase 8 API from the Phase 6 outputs.'}
       </p>
 
       <CustomerDrawer

@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { isLocalDemo } from '../../data/provider';
 import type { DatasetMeta } from '../../data/types';
 import { formatDate, formatInteger } from '../../lib/format';
 import { Brand, BrandMark } from './Brand';
@@ -69,9 +70,13 @@ function SourceSummary({ meta }: { meta: DatasetMeta | null }) {
           </dd>
         </div>
       </dl>
-      <p className="mt-2 flex items-center gap-1.5 text-[0.62rem] text-warning">
+      <p
+        className={`mt-2 flex items-center gap-1.5 text-[0.62rem] ${
+          isLocalDemo ? 'text-warning' : 'text-positive'
+        }`}
+      >
         <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-        Local demo data
+        {isLocalDemo ? 'Local demo data' : 'Live API · read-only'}
       </p>
     </div>
   );

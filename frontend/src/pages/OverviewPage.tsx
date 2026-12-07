@@ -8,7 +8,7 @@ import { Badge } from '../components/ui/Badge';
 import { KpiCard } from '../components/ui/KpiCard';
 import { PageHeader } from '../components/ui/PageHeader';
 import { PageLoadingState, ErrorState } from '../components/ui/AsyncStates';
-import { dataProvider } from '../data/provider';
+import { dataProvider, isLocalDemo } from '../data/provider';
 import type { DashboardSummary, Segment, StabilityBundle } from '../data/types';
 import { useAsync } from '../hooks/useAsync';
 import {
@@ -306,7 +306,10 @@ export function OverviewPage() {
           </table>
         </div>
         <footer className="border-t border-line bg-surface-2 px-5 py-2.5 text-[0.68rem] text-muted sm:px-6">
-          Local demo data generated from Phase 5–7 outputs · stability run{' '}
+          {isLocalDemo
+            ? 'Local demo data generated from Phase 5–7 outputs'
+            : 'Served by the Phase 8 API from Phase 5–7 outputs'}{' '}
+          · stability run{' '}
           {formatTimestamp(stability.report.generatedAt)} · protocol{' '}
           <code className="font-mono">{stability.report.protocolFingerprint.slice(0, 12)}</code>
         </footer>

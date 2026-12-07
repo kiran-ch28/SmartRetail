@@ -3,7 +3,7 @@ import { ErrorState, PageLoadingState } from '../components/ui/AsyncStates';
 import { InfoTip } from '../components/ui/InfoTip';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SectionCard } from '../components/ui/Card';
-import { dataProvider } from '../data/provider';
+import { dataProvider, isLocalDemo } from '../data/provider';
 import type { DatasetMeta, MethodologyData } from '../data/types';
 import { useAsync } from '../hooks/useAsync';
 import { formatDecimal, formatInteger, formatPercent, formatDate } from '../lib/format';
@@ -499,19 +499,42 @@ export function MethodologyPage() {
       <div className="mt-5" id="data-mode">
         <SectionCard
           title="Data mode and provenance"
-          description="How this dashboard is supplied with data before the backend exists."
+          description={
+            isLocalDemo
+              ? 'How this dashboard is supplied with local demo data.'
+              : 'How this dashboard is connected to the Phase 8 API.'
+          }
         >
-          <div className="rounded-lg border border-warning/30 bg-warning-soft/50 p-3.5">
-            <p className="text-xs font-semibold text-ink">This build runs in local demo mode.</p>
-            <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-2">
-              The browser serves generated JSON fixtures derived from the Phase 5–7 outputs in{' '}
-              <code className="rounded bg-surface-3 px-1 py-0.5 font-mono text-[0.68rem]">
-                data/processed/
-              </code>
-              . There is no HTTP API and no database. Nothing is fetched from the user’s file
-              system at runtime, and components never parse CSV.
-            </p>
-          </div>
+          {isLocalDemo ? (
+            <div className="rounded-lg border border-warning/30 bg-warning-soft/50 p-3.5">
+              <p className="text-xs font-semibold text-ink">This build runs in local demo mode.</p>
+              <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-2">
+                The browser serves generated JSON fixtures derived from the Phase 5–7 outputs in{' '}
+                <code className="rounded bg-surface-3 px-1 py-0.5 font-mono text-[0.68rem]">
+                  data/processed/
+                </code>
+                . No HTTP API is contacted in this mode. Components never parse CSV.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-positive/30 bg-positive-soft/50 p-3.5">
+              <p className="text-xs font-semibold text-ink">
+                This build is connected to the live Phase 8 API.
+              </p>
+              <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-2">
+                The browser fetches read-only JSON from{' '}
+                <code className="rounded bg-surface-3 px-1 py-0.5 font-mono text-[0.68rem]">
+                  /api/v1
+                </code>
+                . FastAPI reads the Phase 5–7 artifacts in{' '}
+                <code className="rounded bg-surface-3 px-1 py-0.5 font-mono text-[0.68rem]">
+                  data/processed/
+                </code>
+                , validates the saved model, and never writes, retrains or exposes a prediction
+                endpoint. The local provider remains available as a demo fallback.
+              </p>
+            </div>
+          )}
 
           <div className="mt-3 overflow-x-auto">
             <table className="table-base">
@@ -545,26 +568,56 @@ export function MethodologyPage() {
           </div>
 
           <div className="mt-3 grid gap-3 text-[0.72rem] leading-relaxed text-ink-2 lg:grid-cols-2">
-            <div className="rounded-md border border-line bg-surface-2 p-3">
-              <p className="font-semibold text-ink">Regenerate fixtures</p>
-              <pre className="mt-1 overflow-x-auto font-mono text-[0.68rem] text-muted">
-                <code>npm run fixtures</code>
-              </pre>
-              <p className="mt-1 text-muted">
-                Reads data/processed/*.csv and *.json, recomputes presentation aggregates, and
-                writes src/data/fixtures/*.json. It is not part of the browser bundle.
-              </p>
-            </div>
-            <div className="rounded-md border border-line bg-surface-2 p-3">
-              <p className="font-semibold text-ink">Switch to the Phase 8 API</p>
-              <pre className="mt-1 overflow-x-auto font-mono text-[0.68rem] text-muted">
-                <code>{'VITE_DATA_SOURCE=api\nVITE_API_BASE_URL=/api/v1'}</code>
-              </pre>
-              <p className="mt-1 text-muted">
-                The API provider already implements the same TypeScript interface. The backend
-                endpoints do not exist yet.
-              </p>
-            </div>
+            {isLocalDemo ? (
+              <>
+                <div className="rounded-md border border-line bg-surface-2 p-3">
+                  <p className="font-semibold text-ink">Regenerate fixtures</p>
+                  <pre className="mt-1 overflow-x-auto font-mono text-[0.68rem] text-muted">
+                    <code>npm run fixtures</code>
+                  </pre>
+                  <p className="mt-1 text-muted">
+                    Reads data/processed/*.csv and *.json, recomputes presentation aggregates,
+                    and writes src/data/fixtures/*.json. It is not part of the browser bundle.
+                  </p>
+                </div>
+                <div className="rounded-md border border-line bg-surface-2 p-3">
+                  <p className="font-semibold text-ink">Switch to the Phase 8 API</p>
+                  <pre className="mt-1 overflow-x-auto font-mono text-[0.68rem] text-muted">
+                    <code>{'VITE_DATA_SOURCE=api\nVITE_API_BASE_URL=/api/v1'}</code>
+                  </pre>
+                  <p className="mt-1 text-muted">
+                    The API provider implements the same TypeScript interface. Start the
+                    FastAPI process before switching, or request errors will replace the demo
+                    data.
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="rounded-md border border-line bg-surface-2 p-3">
+                  <p className="font-semibold text-ink">Run the read-only API</p>
+                  <pre className="mt-1 overflow-x-auto font-mono text-[0.68rem] text-muted">
+                    <code>uvicorn app.main:app --app-dir backend --port 8000</code>
+                  </pre>
+                  <p className="mt-1 text-muted">
+                    Health and artifact status are available at{' '}
+                    <code>/api/v1/health</code>. The Vite dev server proxies <code>/api</code>{' '}
+                    to port 8000.
+                  </p>
+                </div>
+                <div className="rounded-md border border-line bg-surface-2 p-3">
+                  <p className="font-semibold text-ink">Fallback demo mode</p>
+                  <pre className="mt-1 overflow-x-auto font-mono text-[0.68rem] text-muted">
+                    <code>VITE_DATA_SOURCE=local</code>
+                  </pre>
+                  <p className="mt-1 text-muted">
+                    The local provider and generated fixtures are retained. They serve the same
+                    contract without a running API, and are selected with this environment
+                    variable.
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </SectionCard>
       </div>
@@ -579,7 +632,8 @@ export function MethodologyPage() {
               'Frequency and Monetary are log-transformed for modelling; original units are shown in the UI.',
               'The 15+ invoice band contains one cluster, so its band-level ARI is degenerate.',
               'Segment labels are descriptive heuristics produced in Phase 6.',
-              'The frontend currently reads generated fixtures; the API and database are pending Phase 8.',
+              'Phase 8 is a read-only, file-backed API; no database is used or required.',
+              'Live data needs the FastAPI process; local demo mode remains available as a fallback.',
               'Charts use a truncated y-axis in some views; the caption states the domain.',
             ].map((limitation) => (
               <li key={limitation} className="flex gap-2 rounded-md border border-line bg-surface-2 p-2.5">

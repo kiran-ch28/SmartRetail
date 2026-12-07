@@ -12,12 +12,12 @@ import type {
 } from './types';
 
 /**
- * Future API provider for Phase 8.
+ * Phase 8 API provider.
  *
  * It implements the same `DataProvider` interface as the local provider, so switching to the
  * backend is a configuration change (`VITE_DATA_SOURCE=api`) rather than a UI rewrite. The
- * backend does not exist yet; this file documents and types the expected REST contract but
- * is never selected by default.
+ * FastAPI backend implements this contract under `/api/v1`; local demo remains the default
+ * when no data source is configured.
  *
  * Expected contract (all read-only GET, JSON bodies matching ./types.ts):
  *   GET /meta

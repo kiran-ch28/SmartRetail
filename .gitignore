@@ -239,3 +239,4 @@ docker-compose.override.yml
 # Keep directory placeholders tracked, even under ignored parents
 # -----------------------------------------------------------------------------
 !**/.gitkeep
+.verify/

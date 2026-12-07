@@ -2,8 +2,8 @@
  * Shared contracts for the SmartRetail data layer.
  *
  * Every field mirrors a measured value in the Phase 5–7 outputs. The local provider
- * serves generated fixtures; a future API provider must satisfy the same interfaces, so
- * no component changes when the backend arrives.
+ * serves generated fixtures; the Phase 8 API provider satisfies the same interfaces, so
+ * no component changes when the data source changes.
  */
 
 export type ClusterId = 0 | 1 | 2;
@@ -59,7 +59,7 @@ export interface DatasetSource {
 
 export interface DatasetMeta {
   projectTitle: string;
-  mode: 'local-demo';
+  mode: 'local-demo' | 'api';
   modeLabel: string;
   generatedAt: string;
   appVersion: string;
