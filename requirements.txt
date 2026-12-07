@@ -1,0 +1,32 @@
+# SmartRetail — direct Python dependencies
+# -----------------------------------------------------------------------------
+# Target interpreter: Python 3.12 (created at .venv with Python 3.12.10)
+# Install with:
+#     python -m venv .venv
+#     .venv\Scripts\activate          (Windows)
+#     python -m pip install --upgrade pip
+#     python -m pip install -r requirements.txt
+#
+# Constraints use the compatible-release operator (~=) pinned to the minor
+# version, so patch/minor-compatible bugfixes are picked up while the tested
+# major.minor line is preserved. Versions below are the ones verified in
+# Phase 2; regenerate with `pip freeze` only for a fully locked snapshot.
+# Only direct dependencies are listed — transitive packages are resolved by pip.
+# -----------------------------------------------------------------------------
+
+# --- Data science and machine learning ---------------------------------------
+numpy~=2.5.5
+pandas~=3.1.2
+scipy~=1.18.1
+scikit-learn~=1.9.1
+
+# --- Backend -----------------------------------------------------------------
+fastapi~=0.165.0
+uvicorn~=0.55.0
+pydantic~=2.14.4
+sqlalchemy~=2.1.9
+alembic~=1.20.1
+
+# --- Development and testing -------------------------------------------------
+pytest~=9.2.0
+ruff~=0.17.6

@@ -1,0 +1,110 @@
+[
+  {
+    "cluster": 0,
+    "name": "moderately recent moderate frequency mid-value",
+    "description": "2038 customers (47.0% of the population); mean recency 54.3 days, mean frequency 2.05 invoices, mean monetary £612.67.",
+    "customers": 2038,
+    "sharePct": 46.98,
+    "revenue": 1248631.53,
+    "revenueSharePct": 14.05,
+    "recency": {
+      "mean": 54.31,
+      "median": 45,
+      "p25": 21,
+      "p75": 78
+    },
+    "frequency": {
+      "mean": 2.05,
+      "median": 2,
+      "p25": 1,
+      "p75": 3
+    },
+    "monetary": {
+      "mean": 612.67,
+      "median": 508.8,
+      "p25": 286.12,
+      "p75": 801.3
+    },
+    "characteristics": [
+      "Recency averages 54.3 days, 37.8 days more recent than the population average of 92.1 days.",
+      "Frequency averages 2.05 invoices per customer, 0.48× the population average of 4.27.",
+      "Monetary averages £613 per customer, 0.30× the population average of £2,049."
+    ],
+    "stability": {
+      "meanJaccard": 0.9894,
+      "minJaccard": 0.965
+    }
+  },
+  {
+    "cluster": 1,
+    "name": "lapsed infrequent low-value",
+    "description": "980 customers (22.6% of the population); mean recency 254.7 days, mean frequency 1.39 invoices, mean monetary £397.03.",
+    "customers": 980,
+    "sharePct": 22.59,
+    "revenue": 389084.99,
+    "revenueSharePct": 4.38,
+    "recency": {
+      "mean": 254.7,
+      "median": 252,
+      "p25": 200,
+      "p75": 305
+    },
+    "frequency": {
+      "mean": 1.39,
+      "median": 1,
+      "p25": 1,
+      "p75": 2
+    },
+    "monetary": {
+      "mean": 397.03,
+      "median": 290.45,
+      "p25": 155.92,
+      "p75": 459.04
+    },
+    "characteristics": [
+      "Recency averages 254.7 days, 162.6 days less recent than the population average of 92.1 days.",
+      "Frequency averages 1.39 invoices per customer, 0.33× the population average of 4.27.",
+      "Monetary averages £397 per customer, 0.19× the population average of £2,049."
+    ],
+    "stability": {
+      "meanJaccard": 0.9907,
+      "minJaccard": 0.9616
+    }
+  },
+  {
+    "cluster": 2,
+    "name": "recent frequent high-value",
+    "description": "1320 customers (30.4% of the population); mean recency 29.6 days, mean frequency 9.84 invoices, mean monetary £5,492.04.",
+    "customers": 1320,
+    "sharePct": 30.43,
+    "revenue": 7249492.37,
+    "revenueSharePct": 81.57,
+    "recency": {
+      "mean": 29.6,
+      "median": 17,
+      "p25": 7,
+      "p75": 37
+    },
+    "frequency": {
+      "mean": 9.84,
+      "median": 7,
+      "p25": 5,
+      "p75": 11
+    },
+    "monetary": {
+      "mean": 5492.04,
+      "median": 2570.49,
+      "p25": 1689.77,
+      "p75": 4303.41
+    },
+    "characteristics": [
+      "Recency averages 29.6 days, 62.5 days more recent than the population average of 92.1 days.",
+      "Frequency averages 9.84 invoices per customer, 2.30× the population average of 4.27.",
+      "Monetary averages £5,492 per customer, 2.68× the population average of £2,049."
+    ],
+    "stability": {
+      "meanJaccard": 0.9897,
+      "minJaccard": 0.9614
+    }
+  }
+]

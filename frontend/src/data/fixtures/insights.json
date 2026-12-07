@@ -1,0 +1,140 @@
+[
+  {
+    "id": "revenue-concentration",
+    "category": "revenue",
+    "severity": "positive",
+    "title": "Revenue is concentrated in the high-value segment",
+    "statement": "recent frequent high-value holds 1,320 customers (30.4% of the base) and £7,249,492 of £8,887,209 customer revenue (81.6%).",
+    "interpretation": "A large share of revenue depends on a comparatively small group of customers, so changes in their behaviour move the total more than changes anywhere else. This is a reading of the measured shares, not a tested causal claim.",
+    "suggestedAction": "Treat this segment as the priority for retention monitoring. Any intervention should be evaluated against a comparison group before its effect is claimed.",
+    "evidence": [
+      {
+        "label": "Segment revenue and share",
+        "source": "data/processed/cluster_profiles.csv"
+      },
+      {
+        "label": "Customer-level monetary values",
+        "source": "data/processed/customer_rfm.csv"
+      }
+    ]
+  },
+  {
+    "id": "lapsed-segment",
+    "category": "retention",
+    "severity": "attention",
+    "title": "One segment has not purchased for months",
+    "statement": "980 customers (22.6%) form the \"lapsed infrequent low-value\" segment: mean recency 254.7 days, median 252.0 days, against a population mean of 92.1 days.",
+    "interpretation": "The segment is defined by absence of recent activity. Whether these customers are genuinely lost or simply seasonal buyers is not established by RFM features alone.",
+    "suggestedAction": "Consider a separate reactivation experiment for this segment rather than mixing it into general campaigns.",
+    "evidence": [
+      {
+        "label": "Segment recency profile",
+        "source": "data/processed/cluster_profiles.csv"
+      },
+      {
+        "label": "Reference date 2011-12-10",
+        "source": "docs/PROJECT_SPEC.md §7"
+      }
+    ]
+  },
+  {
+    "id": "single-invoice",
+    "category": "frequency",
+    "severity": "attention",
+    "title": "A third of customers have made exactly one purchase",
+    "statement": "1,493 customers (34.4%) have a frequency of exactly 1 invoice, contributing £613,990 (6.9% of revenue).",
+    "interpretation": "For these customers Frequency carries little information and Monetary equals a single basket. Segment membership is still measured, but repeat-purchase behaviour cannot be inferred from one observation.",
+    "suggestedAction": "Report single-purchase customers as a distinct behavioural group when interpreting segments, and avoid frequency-based claims about them.",
+    "evidence": [
+      {
+        "label": "Frequency distribution",
+        "source": "data/processed/customer_rfm.csv"
+      },
+      {
+        "label": "Band definition and size",
+        "source": "data/processed/stability_report.json"
+      }
+    ]
+  },
+  {
+    "id": "frequency-spread",
+    "category": "frequency",
+    "severity": "info",
+    "title": "Purchase frequency separates the segments sharply",
+    "statement": "Mean frequency is 9.84 invoices in \"recent frequent high-value\", 2.05 in \"moderately recent moderate frequency mid-value\" and 1.39 in \"lapsed infrequent low-value\".",
+    "interpretation": "Frequency is the most visibly separated dimension in the measured profiles, which is consistent with the scaler giving it substantial weight after the log transform.",
+    "evidence": [
+      {
+        "label": "Segment frequency profiles",
+        "source": "data/processed/cluster_profiles.csv"
+      },
+      {
+        "label": "Transformed feature skewness",
+        "source": "data/processed/selected_model.json"
+      }
+    ]
+  },
+  {
+    "id": "stability-result",
+    "category": "stability",
+    "severity": "positive",
+    "title": "The segmentation reproduced across 280 repetitions",
+    "statement": "280 of 280 repetitions completed with 0 failures and 0 degraded fits. Pooled mean ARI is 0.9787, worst 5th-percentile ARI is 0.9517, and the lowest mean per-cluster Jaccard is 0.9827. The verdict under the pre-registered thresholds is \"Stable\".",
+    "interpretation": "Under thresholds fixed before the experiment ran, the same three-segment structure reappears across seeds, bootstrap samples and subsamples. That supports segment-level use of this partition; it does not show that the segments predict business outcomes.",
+    "evidence": [
+      {
+        "label": "Per-experiment agreement",
+        "source": "data/processed/stability_summary.csv"
+      },
+      {
+        "label": "Verdict and thresholds",
+        "source": "data/processed/stability_report.json"
+      },
+      {
+        "label": "Full protocol",
+        "source": "docs/STABILITY_VERIFICATION.md"
+      }
+    ]
+  },
+  {
+    "id": "band-sensitivity",
+    "category": "stability",
+    "severity": "attention",
+    "title": "Agreement is weakest where segments are thinly represented",
+    "statement": "The 5–14 invoice band has mean ARI 0.933 (minimum 0.777) across 30 repetitions. Inside that band, clusters 0 and 1 contain only 31 and 10 customers. The 15+ band has mean ARI 1.000, but its 190 customers all belong to cluster 2, so no boundary exists there to reproduce.",
+    "interpretation": "Lower agreement in the 5–14 band reflects small reference-cluster support inside the band rather than a broken global segment. The 15+ band result is degenerate and should not be quoted as evidence of stability.",
+    "suggestedAction": "When reporting segment stability by activity level, state the within-band segment counts alongside the agreement score.",
+    "evidence": [
+      {
+        "label": "Band agreement statistics",
+        "source": "data/processed/stability_summary.csv"
+      },
+      {
+        "label": "Per-cluster band overlap",
+        "source": "data/processed/cluster_stability.csv"
+      },
+      {
+        "label": "Band × cluster composition",
+        "source": "data/processed/clustered_customers.csv"
+      }
+    ]
+  },
+  {
+    "id": "stability-caveat",
+    "category": "caveat",
+    "severity": "info",
+    "title": "Stability is not the same as business value",
+    "statement": "The verdict is based on 6 pre-registered checks covering seed agreement, pooled agreement, tail agreement, per-cluster overlap and band agreement.",
+    "interpretation": "A stable segmentation is reproducible, not necessarily useful or predictive. No outcome such as revenue lift, churn reduction or campaign response has been measured in this project.",
+    "evidence": [
+      {
+        "label": "Assessment checks",
+        "source": "data/processed/stability_report.json"
+      },
+      {
+        "label": "Limitations",
+        "source": "docs/STABILITY_VERIFICATION.md §13"
+      }
+    ]
+  }
+]

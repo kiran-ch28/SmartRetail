@@ -1,0 +1,462 @@
+{
+  "selectedModel": {
+    "generatedAt": "2026-12-06T14:44:49.982886+00:00",
+    "algorithm": "kmeans",
+    "nClusters": 3,
+    "randomState": 42,
+    "parameters": {
+      "n_clusters": 3,
+      "n_init": 10,
+      "random_state": 42,
+      "init": "k-means++"
+    },
+    "metrics": {
+      "silhouette": 0.415654,
+      "daviesBouldin": 0.824915,
+      "calinskiHarabasz": 4393.726
+    },
+    "candidates": {
+      "algorithms": [
+        "kmeans",
+        "agglomerative"
+      ],
+      "kValues": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "preprocessing": {
+      "transform": {
+        "recency_days": "identity",
+        "frequency": "log1p",
+        "monetary": "log1p"
+      },
+      "scaling": "StandardScaler (z-score), fitted on the analysed customers",
+      "skewnessBefore": {
+        "recency_days": 1.246,
+        "frequency": 12.067,
+        "monetary": 19.339
+      },
+      "skewnessAfter": {
+        "recency_days": 1.246,
+        "frequency": 1.209,
+        "monetary": 0.397
+      }
+    }
+  },
+  "experiments": [
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 2, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 2,
+      "silhouette": 0.406287,
+      "daviesBouldin": 0.915325,
+      "calinskiHarabasz": 3872.956,
+      "inertia": 6874.047,
+      "runtimeSeconds": 0.0566,
+      "clusterSizes": [
+        2518,
+        1820
+      ],
+      "smallestShare": 0.4195,
+      "eligible": true,
+      "meanRank": 3.3333333333333335
+    },
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 3, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 3,
+      "silhouette": 0.415654,
+      "daviesBouldin": 0.824915,
+      "calinskiHarabasz": 4393.726,
+      "inertia": 4299.201,
+      "runtimeSeconds": 0.0143,
+      "clusterSizes": [
+        2038,
+        980,
+        1320
+      ],
+      "smallestShare": 0.2259,
+      "eligible": true,
+      "meanRank": 1
+    },
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 4, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 4,
+      "silhouette": 0.379421,
+      "daviesBouldin": 0.859949,
+      "calinskiHarabasz": 4352.845,
+      "inertia": 3242.935,
+      "runtimeSeconds": 0.0407,
+      "clusterSizes": [
+        1377,
+        573,
+        938,
+        1450
+      ],
+      "smallestShare": 0.1321,
+      "eligible": true,
+      "meanRank": 3
+    },
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 5, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 5,
+      "silhouette": 0.343462,
+      "daviesBouldin": 0.94098,
+      "calinskiHarabasz": 4023.245,
+      "inertia": 2760.683,
+      "runtimeSeconds": 0.0354,
+      "clusterSizes": [
+        1201,
+        899,
+        324,
+        957,
+        957
+      ],
+      "smallestShare": 0.0747,
+      "eligible": true,
+      "meanRank": 5
+    },
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 6, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 6,
+      "silhouette": 0.331644,
+      "daviesBouldin": 0.96922,
+      "calinskiHarabasz": 3837.967,
+      "inertia": 2396.803,
+      "runtimeSeconds": 0.0525,
+      "clusterSizes": [
+        946,
+        324,
+        1100,
+        577,
+        530,
+        861
+      ],
+      "smallestShare": 0.0747,
+      "eligible": true,
+      "meanRank": 7
+    },
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 7, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 7,
+      "silhouette": 0.300838,
+      "daviesBouldin": 1.018503,
+      "calinskiHarabasz": 3613.005,
+      "inertia": 2167.087,
+      "runtimeSeconds": 0.0519,
+      "clusterSizes": [
+        205,
+        886,
+        564,
+        960,
+        517,
+        652,
+        554
+      ],
+      "smallestShare": 0.0473,
+      "eligible": false,
+      "meanRank": null
+    },
+    {
+      "algorithm": "kmeans",
+      "parameters": "{\"init\": \"k-means++\", \"n_clusters\": 8, \"n_init\": 10, \"random_state\": 42}",
+      "nClusters": 8,
+      "silhouette": 0.299456,
+      "daviesBouldin": 1.000298,
+      "calinskiHarabasz": 3485.17,
+      "inertia": 1961.651,
+      "runtimeSeconds": 0.0787,
+      "clusterSizes": [
+        403,
+        359,
+        576,
+        653,
+        824,
+        462,
+        173,
+        888
+      ],
+      "smallestShare": 0.0399,
+      "eligible": false,
+      "meanRank": null
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 2}",
+      "nClusters": 2,
+      "silhouette": 0.382603,
+      "daviesBouldin": 0.956354,
+      "calinskiHarabasz": 3554.868,
+      "inertia": 0,
+      "runtimeSeconds": 0.3969,
+      "clusterSizes": [
+        2515,
+        1823
+      ],
+      "smallestShare": 0.4202,
+      "eligible": true,
+      "meanRank": 6.333333333333333
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 3}",
+      "nClusters": 3,
+      "silhouette": 0.364925,
+      "daviesBouldin": 0.855645,
+      "calinskiHarabasz": 3720.355,
+      "inertia": 0,
+      "runtimeSeconds": 0.3481,
+      "clusterSizes": [
+        1823,
+        1107,
+        1408
+      ],
+      "smallestShare": 0.2552,
+      "eligible": true,
+      "meanRank": 4.666666666666667
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 4}",
+      "nClusters": 4,
+      "silhouette": 0.336078,
+      "daviesBouldin": 0.921027,
+      "calinskiHarabasz": 3812.565,
+      "inertia": 0,
+      "runtimeSeconds": 0.4785,
+      "clusterSizes": [
+        1107,
+        552,
+        1408,
+        1271
+      ],
+      "smallestShare": 0.1272,
+      "eligible": true,
+      "meanRank": 6
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 5}",
+      "nClusters": 5,
+      "silhouette": 0.290059,
+      "daviesBouldin": 1.022131,
+      "calinskiHarabasz": 3258.774,
+      "inertia": 0,
+      "runtimeSeconds": 0.3044,
+      "clusterSizes": [
+        552,
+        1271,
+        1408,
+        829,
+        278
+      ],
+      "smallestShare": 0.0641,
+      "eligible": true,
+      "meanRank": 11.333333333333334
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 6}",
+      "nClusters": 6,
+      "silhouette": 0.275625,
+      "daviesBouldin": 0.998258,
+      "calinskiHarabasz": 2964.518,
+      "inertia": 0,
+      "runtimeSeconds": 0.3491,
+      "clusterSizes": [
+        1408,
+        1271,
+        457,
+        829,
+        278,
+        95
+      ],
+      "smallestShare": 0.0219,
+      "eligible": false,
+      "meanRank": null
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 7}",
+      "nClusters": 7,
+      "silhouette": 0.223598,
+      "daviesBouldin": 1.084314,
+      "calinskiHarabasz": 2831.189,
+      "inertia": 0,
+      "runtimeSeconds": 0.392,
+      "clusterSizes": [
+        1271,
+        829,
+        457,
+        663,
+        278,
+        95,
+        745
+      ],
+      "smallestShare": 0.0219,
+      "eligible": false,
+      "meanRank": null
+    },
+    {
+      "algorithm": "agglomerative",
+      "parameters": "{\"linkage\": \"ward\", \"metric\": \"euclidean\", \"n_clusters\": 8}",
+      "nClusters": 8,
+      "silhouette": 0.230995,
+      "daviesBouldin": 1.146951,
+      "calinskiHarabasz": 2765.325,
+      "inertia": 0,
+      "runtimeSeconds": 0.3644,
+      "clusterSizes": [
+        829,
+        663,
+        457,
+        554,
+        278,
+        95,
+        745,
+        717
+      ],
+      "smallestShare": 0.0219,
+      "eligible": false,
+      "meanRank": null
+    }
+  ],
+  "quality": {
+    "rowsIn": 541909,
+    "rowsOut": 392692,
+    "rowsRemoved": 149217,
+    "retainedSharePct": 72.46,
+    "reconciled": true,
+    "rules": [
+      {
+        "name": "missing_customer_id",
+        "description": "Row has no CustomerID and cannot support customer-level RFM.",
+        "action": "exclude",
+        "rowsViolating": 135080,
+        "rowsRemoved": 135080,
+        "rowsRemaining": 406829
+      },
+      {
+        "name": "unparseable_record",
+        "description": "InvoiceDate or an amount could not be parsed into a usable value.",
+        "action": "exclude",
+        "rowsViolating": 0,
+        "rowsRemoved": 0,
+        "rowsRemaining": 406829
+      },
+      {
+        "name": "cancellation_invoice",
+        "description": "InvoiceNo begins with C: the transaction is a cancellation.",
+        "action": "exclude",
+        "rowsViolating": 9288,
+        "rowsRemoved": 8905,
+        "rowsRemaining": 397924
+      },
+      {
+        "name": "negative_quantity_without_c",
+        "description": "Quantity is not positive on a non-cancellation invoice (adjustment, damage or stock correction).",
+        "action": "exclude",
+        "rowsViolating": 1336,
+        "rowsRemoved": 0,
+        "rowsRemaining": 397924
+      },
+      {
+        "name": "non_positive_unit_price",
+        "description": "UnitPrice is zero or negative, so the line has no valid monetary value.",
+        "action": "exclude",
+        "rowsViolating": 2517,
+        "rowsRemoved": 40,
+        "rowsRemaining": 397884
+      },
+      {
+        "name": "exact_duplicate_row",
+        "description": "Row is an exact duplicate of an earlier line and is dropped once.",
+        "action": "exclude",
+        "rowsViolating": 5268,
+        "rowsRemoved": 5192,
+        "rowsRemaining": 392692
+      },
+      {
+        "name": "duplicate_invoice_stockcode",
+        "description": "Same InvoiceNo and StockCode appears on several lines. These may be legitimate split lines, so they are KEPT and only reported.",
+        "action": "report_only",
+        "rowsViolating": 10684,
+        "rowsRemoved": 0,
+        "rowsRemaining": 392692
+      },
+      {
+        "name": "missing_description",
+        "description": "Description is empty. Not used for RFM, so the row is KEPT and reported.",
+        "action": "report_only",
+        "rowsViolating": 1454,
+        "rowsRemoved": 0,
+        "rowsRemaining": 392692
+      }
+    ]
+  },
+  "protocol": {
+    "algorithm": "kmeans",
+    "nClusters": 3,
+    "init": "k-means++",
+    "nInit": 10,
+    "baseSeed": 42,
+    "features": [
+      "recency_days",
+      "frequency",
+      "monetary"
+    ],
+    "transform": {
+      "frequency": "log1p",
+      "monetary": "log1p"
+    },
+    "scaling": "StandardScaler refitted inside every repetition",
+    "seedRepetitions": 10,
+    "bootstrapRepetitions": 50,
+    "subsampleRepetitions": 50,
+    "subsampleFractions": [
+      0.8,
+      0.5
+    ],
+    "bandRepetitions": 30,
+    "activityBands": [
+      {
+        "name": "single_invoice",
+        "minFrequency": 1,
+        "maxFrequency": 1
+      },
+      {
+        "name": "occasional_2_4",
+        "minFrequency": 2,
+        "maxFrequency": 4
+      },
+      {
+        "name": "regular_5_14",
+        "minFrequency": 5,
+        "maxFrequency": 14
+      },
+      {
+        "name": "frequent_15_plus",
+        "minFrequency": 15,
+        "maxFrequency": null
+      }
+    ],
+    "seedScheme": "seed: base+repetition; bootstrap: base+1000+repetition; subsample f: base+2000+round(f*100)*10+repetition; band b: base+4000+b*1000+repetition"
+  },
+  "thresholds": {
+    "strongMeanAri": 0.75,
+    "acceptableMeanAri": 0.6,
+    "seedMeanAri": 0.9,
+    "minimumP05Ari": 0.55,
+    "minimumClusterJaccard": 0.6
+  }
+}

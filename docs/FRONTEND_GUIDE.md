@@ -1,0 +1,668 @@
+# FRONTEND_GUIDE
+
+**Project:** Stability-Verified Customer Segmentation for Retail Using Machine Learning
+**Phase:** 9 — Frontend dashboard, implemented before Phase 8 (backend/API)
+**Status:** Implemented, tested and buildable in **local demo mode**. No backend exists.
+**Last verified:** 7 December 2026
+
+---
+
+## 1. Purpose and scope
+
+This document describes the frontend that presents the Phase 5–7 analytical results: the three
+customer segments, their measured RFM profiles, the customer-level records behind them, and the
+Phase 7 stability evidence that qualifies them.
+
+The frontend was deliberately built before Phase 8. The goal is that Phase 8 becomes an
+integration task — replace the local data provider with HTTP calls — rather than a redesign.
+
+What this build does:
+
+- Renders every figure from generated fixtures derived from `data/processed/` outputs.
+- Provides a complete, responsive dashboard shell with seven pages, search, filtering, sorting,
+  pagination, segment selection, a customer detail panel and light/dark themes.
+- Separates data access behind a typed `DataProvider` interface with a local implementation and a
+  prepared (but unselected) API implementation.
+- States clearly that it is running on local demo data, and why.
+
+What this build does **not** do:
+
+- Fetch from a backend, persist anything, authenticate users or expose an API.
+- Compute clustering, evaluation metrics or stability statistics in the browser.
+- Invent customers, metrics or experiments. When a value is absent, the UI says so.
+- Claim that stable segments are profitable, predictive or causally useful.
+
+---
+
+## 2. Technology stack
+
+The stack was already specified in `docs/ARCHITECTURE.md` §3.11. No alternative framework was
+introduced.
+
+| Layer | Technology | Installed version | Reason |
+|---|---|---|---|
+| UI runtime | React | 19.3.1 | Specified stack; component model suits a data dashboard. |
+| Language | TypeScript | 6.0.3 | Typed data contracts for the future API. |
+| Build/dev server | Vite | 8.4.1 | Fast local development and a production build with route splitting. |
+| Styling | Tailwind CSS + `@tailwindcss/vite` | 4.3.5 | Specified stack; utility CSS with custom theme tokens. |
+| Routing | React Router | 7.18.7 | Client-side routes for the seven pages and segment detail. |
+| Charts | Recharts | 3.11.3 | Specified stack; SVG charts that follow CSS theme colours. |
+| Unit tests | Vitest | 5.1.2 | Runs TypeScript tests in the same Vite pipeline. |
+| Lint | ESLint + typescript-eslint + react-hooks | 10.16.0 / 8.74.0 | Static checks; no formatting plugin was added. |
+| Type check | `tsc --noEmit` | 6.0.3 | Strict TypeScript, including `noUncheckedIndexedAccess`. |
+
+Dependencies live only in `frontend/package.json` and `frontend/package-lock.json`. Nothing was
+installed into the Python environment or the repository root. No icon library, state manager, UI
+kit, date library or CSS-in-JS package was added.
+
+---
+
+## 3. Quick start
+
+All commands run from `frontend/`.
+
+```bash
+npm install          # install dependencies (node_modules is git-ignored)
+npm run fixtures     # regenerate JSON fixtures from ../data/processed/
+npm run dev          # development server at http://localhost:5173
+npm run build        # type-check + production build into dist/
+npm run preview      # serve the production build at http://localhost:4173
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest, single run
+```
+
+`npm run fixtures` requires the Phase 5–7 outputs to exist:
+
+```
+../data/processed/customer_rfm.csv
+../data/processed/clustered_customers.csv
+../data/processed/cluster_profiles.csv
+../data/processed/clustering_experiments.csv
+../data/processed/stability_summary.csv
+../data/processed/stability_experiments.csv
+../data/processed/cluster_stability.csv
+../data/processed/stability_cluster_details.csv
+../data/processed/stability_report.json
+../data/processed/selected_model.json
+../data/processed/data_quality_report.json
+```
+
+The fixtures are tracked with the frontend so a clean checkout runs in demo mode without the
+Python pipeline. Regenerating them is deterministic apart from `meta.generatedAt`. (Nothing in
+this phase was staged or committed; “tracked” states the intended repository policy.)
+
+---
+
+## 4. Architecture
+
+```
+BrowserRouter
+    │
+    └── AppShell  (sidebar · topbar · footer · theme · skip link)
+            │
+            └── lazy-loaded page
+                    │
+                    ├── shared UI components (Card, Badge, KpiCard, Drawer, …)
+                    ├── chart components (Recharts + one CSS range plot)
+                    │
+                    └── dataProvider  (single import point)
+                            │
+                            ├── localProvider ──► src/data/fixtures/*.json
+                            │                        ▲
+                            │                        │ generated by
+                            │                 scripts/generate-fixtures.mjs
+                            │                        ▲
+                            │                 ../data/processed/*.csv|json
+                            │
+                            └── createApiProvider ──► /api/v1/*  (Phase 8, not available)
+```
+
+Three rules are enforced by the structure:
+
+1. **Components never read files or CSV.** They call `dataProvider` methods.
+2. **The browser never computes analytics.** Shares, cross-tabs, medians, insight statements and
+   band composition are computed once by the fixture generator; the UI formats and displays them.
+3. **Local and API providers share one interface.** Switching transport does not change a page.
+
+### Data flow for a page
+
+1. A page calls `useAsync(() => dataProvider.getX(), key)`.
+2. `useAsync` exposes `loading | success | error` and a `reload` function.
+3. The local provider resolves generated JSON (customer and stability payloads are dynamically
+   imported, so they are not in the initial bundle).
+4. The page renders KPI cards, charts and tables, plus an explicit error or empty state.
+
+---
+
+## 5. Directory structure
+
+```
+frontend/
+├── index.html                     document shell, theme bootstrap, favicon
+├── package.json                   scripts and dependencies
+├── vite.config.ts                 React + Tailwind plugins, ports, build output
+├── tsconfig.json                  strict TypeScript configuration
+├── eslint.config.js               flat ESLint configuration
+├── public/
+│   ├── favicon.svg
+│   └── (static assets)
+├── scripts/
+│   └── generate-fixtures.mjs      CSV/JSON → typed frontend fixtures
+└── src/
+    ├── main.tsx                   React root, router, theme provider
+    ├── App.tsx                    route table with lazy pages
+    ├── vite-env.d.ts              typed VITE_* environment variables
+    ├── styles/
+    │   └── index.css              design tokens, dark theme, component classes
+    ├── data/
+    │   ├── types.ts               all domain and provider interfaces
+    │   ├── provider.ts            provider selection (local or API)
+    │   ├── localProvider.ts       fixture-backed implementation
+    │   ├── apiProvider.ts         typed Phase 8 HTTP implementation
+    │   ├── fixtures.test.ts       fixture integrity and provider contract tests
+    │   └── fixtures/              generated JSON (see §9)
+    ├── lib/
+    │   ├── format.ts              number, currency, percent, date formatting
+    │   ├── customers.ts           pure filter/sort/paginate query helpers
+    │   ├── stability.ts           assessment-check labelling
+    │   ├── clusters.ts            cluster colours and verdict tones
+    │   ├── theme.tsx              light/dark theme provider
+    │   └── *.test.ts              unit tests
+    ├── hooks/
+    │   └── useAsync.ts            loading/error/success hook with retry
+    ├── components/
+    │   ├── layout/                AppShell, Sidebar, Topbar, Brand, navigation
+    │   ├── ui/                    Card, Badge, KpiCard, PageHeader, InfoTip,
+    │   │                          Drawer, Pagination, SegmentedControl, Stat,
+    │   │                          AsyncStates, Icon
+    │   ├── charts/                ChartFrame, cluster/RFM/stability charts,
+    │   │                          RangeBar, chartTheme
+    │   ├── segments/              SegmentCard
+    │   ├── customers/             CustomerFilters, CustomerTable, CustomerDrawer
+    │   ├── stability/             Verdict, ChecksTable, ExperimentTable,
+    │   │                          ClusterStabilityTable, BandCompositionTable,
+    │   │                          MetricGlossary, ProtocolPanel, CaveatPanel,
+    │   │                          StabilitySnapshot
+    │   └── insights/              InsightCard
+    └── pages/                     one file per route
+```
+
+One component per file, `PascalCase` file names, pure helpers in `lib/`.
+
+---
+
+## 6. Routes and pages
+
+| Route | Page | Purpose |
+|---|---|---|
+| `/` | Overview | KPI cards, segment distribution, revenue contribution, RFM comparisons, stability snapshot, segment summary. |
+| `/segments` | Customer Segments | Three segment cards, comparison charts, distribution table (mean/median/P25–P75). |
+| `/segments/:cluster` | Segment Detail | One measured profile, population comparisons, charts, per-cluster stability, activity-band representation. |
+| `/customers` | Customer Explorer | Search, segment filter, sorting, pagination, customer detail drawer. |
+| `/stability` | Stability Analysis | Verdict, six acceptance checks, metric explanations, group and band charts, per-cluster Jaccard, full experiment summary, protocol, caveats. |
+| `/insights` | Business Insights | Seven traceable insights with measured statements, interpretations, untested actions and evidence files. |
+| `/methodology` | Methodology | Implemented nine-stage workflow, exclusions, transformations, 14-candidate comparison, stability protocol, thresholds, provenance, limitations. |
+| `/about` | About Project | Objective, problem, dataset, algorithm, technology actually used, reordered implementation status. |
+| `*` | Not Found | Explicit empty state and a route back. |
+
+`/customers?cluster=2` is a supported deep link: the segment page's “View customers” button uses it,
+and the filter dropdown stays in sync with the URL.
+
+### 6.1 Overview
+
+- Eight KPI cards: total customers (4,338), total customer revenue (£8,887,209 rounded from
+  £8,887,208.89), average revenue (£2,049 from £2,048.69), median revenue (£669 from £668.57),
+  segment count (3), selected algorithm (K-Means), stability status (Stable) and pooled mean ARI
+  (0.9787).
+- Donut chart of segment sizes, horizontal bars of revenue contribution, and three RFM comparison
+  charts. All use original units.
+- Stability snapshot table (seed / bootstrap / 80% / 50%) and an explicit panel headed
+  “What this overview does not say”.
+- Segment summary table with links to detail.
+
+### 6.2 Customer Segments and Segment Detail
+
+- Each card shows cluster id, descriptive label, customer count and share, mean RFM, revenue and
+  share, and the mean per-cluster Jaccard across whole-population resamples.
+- Detail adds mean/median/P25/P75, measured comparison statements against the population, all
+  three comparison charts, per-cluster stability by experiment family, and band representation.
+- Labels are explicitly described as Phase 6 heuristics, not validated business categories.
+
+### 6.3 Customer Explorer
+
+- Displays the original RFM values (`recency_days`, `frequency`, `monetary`) plus line items and
+  purchase dates. Transformed model features and internal model attributes are not exposed.
+- Search matches numeric Customer ID or segment name; the segment filter supports all three
+  clusters; sortable columns are Customer ID, Recency, Frequency and Monetary.
+- Page size is 25. Filtering resets pagination. Clear Filters resets search, cluster and sort.
+- Selecting a row opens a right-hand drawer fetched through `getCustomer(id)`. Escape or the close
+  button dismisses it; focus moves to the close control when it opens.
+- Empty searches show an explicit empty state, not an empty table.
+
+### 6.4 Stability Analysis
+
+- Verdict panel reproduces the Phase 7 verdict and four pooled figures.
+- Acceptance checks table shows each measured value against its pre-registered threshold and a
+  pass/fail badge. Thresholds are read from `stability_report.json`, not recalculated.
+- ARI, NMI and Jaccard each have a plain-language panel plus an accessible information popover.
+- Charts: mean ARI by experiment family (with strong/acceptable reference lines), mean ARI by
+  activity band (with the band threshold), a truncated 5th-percentile-to-maximum range plot, and
+  mean per-cluster Jaccard.
+- Tables: all eight experiment summaries, per-cluster Jaccard for a selected experiment group, and
+  the band × cluster composition that explains thin or degenerate band results.
+- A protocol panel shows the 16-character fingerprint (copyable), seed scheme, repetitions and
+  runtimes. A caveat panel states the limits of the evidence.
+
+### 6.5 Business Insights
+
+Seven insights cover revenue concentration, the lapsed segment, single-invoice customers,
+frequency separation, the overall stability result, band sensitivity and the stability-versus-value
+caveat. Each card separates:
+
+- **Measured** — numbers copied from the pipeline outputs, with evidence file paths;
+- **Interpretation** — an analyst's reading, labelled as such;
+- **Suggested action · not tested** — a hypothesis, never an outcome claim.
+
+Category buttons filter the cards; counts are shown on each button.
+
+### 6.6 Methodology and About
+
+Methodology documents the implementation that exists: the nine stages, 541,909 → 392,692 retained
+lines, counted exclusion rules, log1p and scaling, all 14 candidates, selection rule, stability
+protocol, thresholds and the local-data provenance table with file hashes. It also documents the
+regeneration command and the Phase 8 environment switch.
+
+About states the objective, problem, dataset attribution, selected algorithm and the intentionally
+reordered status: Phases 5–7 complete, Phase 9 frontend complete in demo mode, Phase 8 and
+persistence pending, final integration pending. No team members, supervisors, institutions or
+certifications are invented.
+
+---
+
+## 7. Application shell
+
+| Element | Behaviour |
+|---|---|
+| Sidebar | Fixed on desktop, 264 px expanded / 76 px collapsed; state persisted in `localStorage` under `smartretail-sidebar-collapsed`. Collapsed labels become tooltips + screen-reader text. |
+| Mobile navigation | Below `lg`, the sidebar becomes a modal drawer with backdrop, close button, Escape handling and close-on-navigate. |
+| Topbar | Breadcrumb with the current page as the final, bold crumb; dataset chip; reference date; local-demo badge; theme switch; mobile menu button. |
+| Theme | Light/dark via a `.dark` class on `<html>`. Initial theme is applied by an inline script before first paint; the choice persists under `smartretail-theme`. Defaults to the system preference. |
+| Skip link | “Skip to content” is the first focusable element. |
+| Footer | Fixture generation timestamp, stability link, about link, and an explicit “No backend connected” statement. |
+
+Semantic landmarks (`header`, `nav`, `main`, `footer`), one `h1` per page, labelled form controls,
+`aria-current` on the active route and `aria-sort` on sortable columns are used throughout.
+Charts carry a text alternative describing the values they plot.
+
+---
+
+## 8. Data layer
+
+### 8.1 Provider interface
+
+`src/data/types.ts` defines `DataProvider`:
+
+| Method | Returns |
+|---|---|
+| `getMeta()` | Dataset metadata, source hashes, run timestamps, protocol fingerprint. |
+| `getDashboardSummary()` | KPIs, cluster sizes/shares, population RFM statistics, stability headline. |
+| `getSegments()` | Three `Segment` records including profiles, characteristics and cluster stability. |
+| `getSegment(cluster)` | One segment or `null`. |
+| `getCustomers(query)` | `CustomerPage` after search, cluster filter, sort and pagination. |
+| `getCustomer(customerId)` | One `Customer` or `null`. |
+| `getStability()` | Report, eight summary rows, 280 repetitions, 24 cluster rows, bands and composition. |
+| `getInsights()` | Seven `Insight` records with evidence. |
+| `getMethodology()` | Selected model, 14 experiments, quality report, protocol, thresholds. |
+
+Every method is asynchronous, including the local ones. The UI therefore already handles the
+loading and error states the API will produce.
+
+### 8.2 Local provider
+
+`src/data/localProvider.ts` imports the small fixtures statically and dynamically imports the two
+large payloads:
+
+- `customers.json` (≈916 kB minified, ≈87 kB gzip) loads on the first customer-table call.
+- `stability.json` (≈70 kB) loads on the first stability call.
+
+The provider checks fixture integrity on use — segment sizes must sum to the metadata customer
+count, and the customer and stability payloads must have the expected row counts. A stale fixture
+raises an error that the page displays, rather than rendering zeros.
+
+Filtering, sorting and pagination are delegated to `lib/customers.ts`, which is unit-tested. A
+future API provider must implement the same semantics server-side.
+
+### 8.3 API provider (prepared, not selected)
+
+`src/data/apiProvider.ts` implements the same interface with `fetch` and an `ApiError` carrying the
+HTTP status. Expected Phase 8 contract:
+
+```
+GET /api/v1/meta
+GET /api/v1/dashboard
+GET /api/v1/segments
+GET /api/v1/segments/:cluster
+GET /api/v1/customers?search=&cluster=&sortBy=&sortDir=&page=&pageSize=
+GET /api/v1/customers/:customerId
+GET /api/v1/stability
+GET /api/v1/insights
+GET /api/v1/methodology
+```
+
+It is never the default. Switch with:
+
+```bash
+VITE_DATA_SOURCE=api
+VITE_API_BASE_URL=/api/v1
+```
+
+If the API is selected but unavailable, the pages show `ErrorState` with a retry button. There is no
+silent fallback to fixtures and no stale-data substitution.
+
+### 8.4 Provider independence
+
+Only `src/data/provider.ts` chooses a transport. Pages import `dataProvider`; components import
+formatting, types and presentation helpers. No component knows whether the data came from JSON or
+HTTP.
+
+---
+
+## 9. Fixtures: generation, contents and provenance
+
+`scripts/generate-fixtures.mjs` is build tooling, not application code. It reads the real Phase 5–7
+outputs with a small CSV parser, derives presentation-level aggregates, and writes JSON.
+
+| Fixture | Contents | Rows / size |
+|---|---|---|
+| `meta.json` | Project/dataset metadata, eight source files with SHA-256 and row counts, run timestamps, protocol fingerprint. | 2.1 kB |
+| `dashboard.json` | KPI summary, cluster sizes/shares, population RFM statistics, stability headline. | 1.4 kB |
+| `segments.json` | Three segment profiles, population comparison statements, per-cluster stability. | 3.1 kB |
+| `customers.json` | One record per customer: original RFM, line items, purchase window, cluster and segment. | 4,338 rows, 895 kB |
+| `stability.json` | Report, eight summary rows, 280 repetition rows, 24 per-cluster rows, four bands, band composition. | 111 kB |
+| `methodology.json` | Selected model, 14 candidate experiments, quality rules, protocol, thresholds. | 12 kB |
+| `insights.json` | Seven insight records with measured statements, interpretations, actions and evidence. | 6.6 kB |
+
+What is copied versus derived:
+
+- **Copied:** all measured statistics, segment profiles, assignments, report checks, thresholds,
+  candidate metrics, exclusion counts and source hashes.
+- **Derived by the generator:** percentage shares, population means/medians, segment-to-population
+  ratios used in comparison statements, band × cluster counts, insight sentences with numbers
+  substituted, and the shortened experiment labels.
+- **Not present:** absolute machine paths from `selected_model.json`, internal model objects,
+  transformed/scaled feature values, or any synthetic record.
+
+Provenance is shown in the Methodology page: each source file, its row count and the first 16
+characters of its SHA-256 (full hash in the tooltip). `meta.generatedAt` is the only value that
+changes between identical regenerations.
+
+---
+
+## 10. Design system
+
+### 10.1 Tokens and themes
+
+Semantic CSS variables are defined in `src/styles/index.css` and mapped into Tailwind with
+`@theme inline`:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `canvas` | `#f4f6f9` | `#0a1120` | Page background |
+| `surface` | `#ffffff` | `#111a2b` | Cards, drawers |
+| `surface-2` | `#f8fafc` | `#0f1729` | Table headers, inset panels |
+| `line` | `#e2e8f0` | `#22304a` | Borders and grids |
+| `ink` | `#0d1526` | `#e8eef9` | Primary text |
+| `ink-2` | `#3f4c63` | `#b7c4d8` | Secondary text |
+| `muted` | `#66748c` | `#8c9bb4` | Labels, captions |
+| `brand` | `#4338ca` | `#a5b4fc` | Active nav, primary actions |
+| `positive` / `warning` / `danger` | green / amber / red | lighter variants | Pass/fail and caveats |
+
+Cluster colours are fixed across both themes and every chart:
+
+| Cluster | Colour | Label (Phase 6 heuristic) |
+|---|---|---|
+| 0 | `#6366F1` indigo | moderately recent moderate frequency mid-value |
+| 1 | `#F59E0B` amber | lapsed infrequent low-value |
+| 2 | `#10B981` emerald | recent frequent high-value |
+
+### 10.2 Typography and layout
+
+- System UI stack (`Inter` if locally installed, then Segoe UI / system sans), 15 px base, tabular
+  numerals for all metrics.
+- Page width capped at 1440 px; content padding adapts at `sm`, `lg` breakpoints.
+- Cards share a 14 px radius, 1 px border and a restrained shadow; section headers use a consistent
+  pattern.
+- Interactions are limited to 120–220 ms colour/opacity transitions. `prefers-reduced-motion`
+  disables animation.
+
+### 10.3 Chart inventory
+
+| Component | Type | Notes |
+|---|---|---|
+| `ClusterDistributionChart` | Donut + legend | Customers and shares; total in the centre. |
+| `RevenueByClusterChart` | Horizontal bars | £ axis, value labels, revenue share beneath. |
+| `RfmComparisonChart` | Bars (three instances) | Separate chart per metric so units are never mixed. |
+| `StabilityGroupsChart` | Bars + reference lines | Mean ARI; strong 0.75 and acceptable 0.60 lines. |
+| `BandAgreementChart` | Bars + reference line | Mean ARI per frequency band; exact values labelled. |
+| `ClusterJaccardChart` | Bars | Mean Jaccard per segment; axis note states the 0.80 start. |
+| `RangeBar` | CSS range plot | 5th percentile–maximum with median marker; truncated domain stated in text. |
+
+Charts do not encode meaning by colour alone: values are labelled, axes have units, and every chart
+has a screen-reader label listing its data. Tooltips follow the theme.
+
+---
+
+## 11. Displayed metrics and traceability
+
+| Displayed value | Where from | Original source |
+|---|---|---|
+| 4,338 customers | `dashboard.customers` | `customer_rfm.csv` row count |
+| £8,887,209 revenue | `dashboard.totalRevenue` | sum of `monetary` |
+| £2,049 average / £669 median | `dashboard.averageRevenue` / `medianRevenue` | computed from `customer_rfm.csv` |
+| Segment sizes 2,038 / 980 / 1,320 | `segments.json` | `cluster_profiles.csv` |
+| Revenue shares 14.1% / 4.4% / 81.6% | `segments.json` | `cluster_profiles.csv` |
+| Mean RFM per segment | `segments.json` | `cluster_profiles.csv` |
+| P25/median/P75 per segment | `segments.json` | `cluster_profiles.csv` |
+| Customer rows and detail | `customers.json` | `customer_rfm.csv` + `clustered_customers.csv` |
+| Verdict `Stable` | `stability.report.assessment.verdict` | `stability_report.json` |
+| 280 / 280 repetitions, 0 failed | `stability.report.assessment.repetitionHealth` | `stability_report.json` |
+| Pooled mean ARI 0.9787 | `stability.report.assessment.pooled.meanAri` | `stability_report.json` |
+| Worst p05 ARI 0.9517 | `…pooled.worstP05Ari` | `stability_report.json` |
+| Min cluster Jaccard 0.9827 | `…pooled.minimumClusterMeanJaccard` | `stability_report.json` |
+| Worst band ARI 0.9330 | `…pooled.worstBandMeanAri` | `stability_report.json` |
+| Per-group ARI/NMI/Jaccard | `stability.summary` | `stability_summary.csv` |
+| Per-cluster Jaccard | `stability.clusterStability` | `cluster_stability.csv` |
+| Band composition 1,493 / 1,731 / 924 / 190 | `stability.bands` and `bandComposition` | `clustered_customers.csv` |
+| 14 candidate metrics | `methodology.experiments` | `clustering_experiments.csv` |
+| Exclusion counts 541,909 → 392,692 | `methodology.quality` | `data_quality_report.json` |
+
+The overview and segment pages round currency to whole pounds for readability; the segment detail
+table and drill-downs show pence. Nothing is recomputed in the browser beyond formatting, filtering,
+sorting and pagination.
+
+---
+
+## 12. Interaction inventory and verification
+
+Verified in headless Chrome (Chrome 158) against the running development server, with the DevTools
+protocol driving real clicks and input events.
+
+| Interaction | Result observed |
+|---|---|
+| Sidebar navigation / routing | All seven pages and the segment detail route render; active state and breadcrumb update. |
+| Sidebar collapse | Collapses to icons and persists across reload. |
+| Mobile navigation | Menu button opens the drawer at 390 × 844; links close it on navigation. |
+| Theme switch | Light and dark both render; choice persists in `localStorage`; no flash on load. |
+| Customer search `12346` | Table reduces to 1 row; count reads “1 customer match”. |
+| Clear search | Restores 4,338 rows. |
+| Segment filter cluster 2 | Count reads “1,320 customers match”; `?cluster=2` deep link selects it on load. |
+| Sort by Monetary | Direction switches to Descending; first row is the highest monetary customer in the filtered set (£280,206 for cluster 2). |
+| Column sorting | Toggles ascending/descending; `aria-sort` follows state. |
+| Pagination | Page 2 activates and shows the next 25 rows; range text updates. |
+| Customer detail | Drawer opens for customer 12346; original RFM, dates, line items and segment means shown. |
+| Escape | Closes the drawer. |
+| Stability group selector | Switching to Subsample 50% updates the per-cluster table. |
+| Insight category filter | “Stability” reduces seven cards to two. |
+| Advanced filters with no match | Empty state with a Clear Filters action. |
+| Console | No JavaScript errors and no failed resource requests after the favicon was added. |
+
+Not verified interactively: every page of the customer table, every nav link via mouse (routes were
+also loaded directly), screen-reader output, and browsers other than Chromium.
+
+---
+
+## 13. Quality checks
+
+Run on 7 December 2026 from `frontend/`:
+
+| Check | Command | Result |
+|---|---|---|
+| Type check | `npm run typecheck` | Passed, no diagnostics |
+| Lint | `npm run lint` | Passed, 0 errors, 0 warnings |
+| Unit tests | `npm test` | **48 passed** in 5 files |
+| Production build | `npm run build` | Passed |
+| Dev server | `npm run dev` | Serves at `http://localhost:5173` (HTTP 200) |
+| Visual/interaction check | Headless Chrome + CDP | Pages, themes, mobile drawer, search, filter, sort, pagination, drawer and filters verified |
+
+Build output (last measured):
+
+```
+dist/index.html                    1.12 kB │ gzip:   0.61 kB
+dist/assets/index-*.css           36.02 kB │ gzip:   8.02 kB
+dist/assets/index-*.js           301.65 kB │ gzip:  96.36 kB
+dist/assets/ChartFrame-*.js      420.33 kB │ gzip: 119.95 kB   (Recharts + chart components)
+dist/assets/customers-*.js       915.80 kB │ gzip:  86.68 kB   (4,338-row data payload)
+dist/assets/stability-*.js        70.13 kB │ gzip:   9.35 kB
+dist/assets/<page>-*.js          5–36 kB each
+```
+
+Vite emits a chunk-size warning for the customer data chunk. It is a lazily loaded data payload,
+not initial JavaScript: the gzip transfer is ≈87 kB and it is requested only by the Customer
+Explorer. The initial shell, charts and overview are split into separate chunks. No warning is
+treated as a failure, and no threshold was raised to hide it.
+
+Python checks were not rerun in this phase because no Python file was modified. The recorded
+Phase 5–7 state remains **144 passed** from the Phase 7 verification.
+
+---
+
+## 14. Test coverage
+
+| File | Cases | Covers |
+|---|---|---|
+| `src/lib/format.test.ts` | 9 | Integer, currency (including pence), compact axis labels, percentages, decimals, durations, dates and timestamps. |
+| `src/lib/customers.test.ts` | 12 | Search by ID and segment, cluster filter, combined filters, whitespace, sorting without mutation, pagination clamping, empty pages, page windows, combined query. |
+| `src/lib/stability.test.ts` | 4 | Assessment-check labels, values copied from the report, inverted failure check, explanation lookup. |
+| `src/data/fixtures.test.ts` | 20 | Customer count, revenue/median reconciliation, segment shares, stability rows and verdict, null-Jaccard semantics, band composition, methodology counts, insight evidence, provider contract (pagination, search, cluster, segment/customer lookup). |
+| `src/components/ui/render.test.tsx` | 3 | Server-rendered KpiCard, Badge and SegmentCard using real fixture values and router context. |
+
+Tests deliberately assert **what the data should be** (for example, that a null Jaccard is always
+paired with a full `notEvaluatedRepetitions` count), not merely what the fixture currently contains.
+
+---
+
+## 15. Screenshots
+
+Captured from the running application in light theme. Dark theme uses the same layout with the
+dark token set.
+
+### Overview
+
+![Overview dashboard, light theme](assets/frontend/overview-light.png)
+
+### Customer segments
+
+![Segment cards and comparison charts](assets/frontend/segments-light.png)
+
+### Segment detail
+
+![Cluster 2 detail with measured profile](assets/frontend/segment-detail-light.png)
+
+### Customer explorer and detail drawer
+
+![Customer table with original RFM values](assets/frontend/customers-light.png)
+
+![Customer detail drawer](assets/frontend/customer-detail-light.png)
+
+### Stability analysis
+
+![Stability verdict and acceptance checks](assets/frontend/stability-verdict-light.png)
+
+![Stability charts](assets/frontend/stability-charts-light.png)
+
+### Business insights
+
+![Traceable business insights](assets/frontend/insights-light.png)
+
+### Mobile
+
+![Mobile overview](assets/frontend/mobile-overview-light.png)
+
+![Mobile navigation drawer](assets/frontend/mobile-navigation-light.png)
+
+---
+
+## 16. Known limitations
+
+1. **No backend.** All data is generated JSON served from the bundle. The “Local demo” badge and
+   footer state this on every page.
+2. **Fixtures are a snapshot.** They reflect the Phase 5–7 outputs at generation time; they do not
+   update when the pipeline reruns until `npm run fixtures` is executed.
+3. **Customer payload size.** The 4,338-row fixture is 916 kB minified (87 kB gzip) and triggers a
+   build warning. It is lazily loaded; pagination and filtering are client-side over the full array.
+4. **No authenticated views.** There is no login, role, or per-user data scoping.
+5. **No API error simulation.** The API provider is implemented but unconnected, so its error paths
+   are typed and handled but have not been exercised against a live server.
+6. **No component-level DOM test suite.** Rendering is covered by three server-render tests and by
+   the browser interaction check; Testing Library/jsdom was not added as a dependency.
+7. **Charts are SVG and not exported.** There is no PNG/CSV download; values are available in tables.
+8. **Truncated chart axes.** Some charts start above zero (0.50 for ARI, 0.80 for Jaccard). The
+   caption states the domain so the truncation cannot be mistaken for the full range.
+9. **Stability is not business value.** The UI repeats this caveat, but it remains the central
+   interpretive limitation of the project, not of the frontend.
+10. **English-only, GBP-only.** Date, number and currency formats are en-GB.
+11. **Client-side routing needs a server rewrite.** The app uses `BrowserRouter`, so a static host
+    must serve `index.html` for unknown paths (`/customers`, `/stability`, …). Vite's dev server and
+    `npm run preview` already do this; a production host must be configured likewise.
+
+---
+
+## 17. Phase 8 integration plan
+
+The frontend is ready for integration. The intended sequence:
+
+1. **Publish the contract.** The backend should return the JSON shapes in `src/data/types.ts`
+   (camelCase) at the nine endpoints listed in §8.3. If a shape must differ, change the type and the
+   API mapping in one place.
+2. **Persist runs.** Every response should identify its run, dataset fingerprint and generated
+   timestamp. The UI already displays `meta.generatedAt`, `runs.modelGeneratedAt` and
+   `runs.protocolFingerprint`; these should come from the database, not a file.
+3. **Switch the source.** Set `VITE_DATA_SOURCE=api` and `VITE_API_BASE_URL`. No component change is
+   expected.
+4. **Exercise the states.** Verify loading, 404 (`getSegment`/`getCustomer` return `null`), 5xx
+   (`ErrorState` with retry) and an empty customer filter.
+5. **Remove demo signalling.** Replace the “Local demo” badge and the footer’s “No backend
+   connected” text with the real run/source indicator once the API is authoritative. Do not remove
+   the provenance display.
+6. **Contract tests.** Add backend tests for counts, shares, null Jaccard semantics and pagination
+   parity with `lib/customers.ts`.
+7. **Re-run the checks** in §13 and repeat the browser interaction check against the live API.
+
+Success for Phase 8 integration: every page renders identical values from the API, all states are
+honest, and the only frontend code that changes is the provider selection and run-identifier copy.
+
+---
+
+## 18. Maintenance notes
+
+- **Regenerate data:** `npm run fixtures` after any Phase 5–7 rerun. Commit the resulting fixtures
+  with the frontend if the demo should reflect the new run.
+- **Add a page:** create `src/pages/NamePage.tsx`, add it to `NAV_ITEMS` in
+  `components/layout/navigation.ts`, register a lazy route in `App.tsx`. Breadcrumbs and the active
+  nav state follow automatically.
+- **Change cluster colours:** edit `lib/clusters.ts`; all charts and badges read from it.
+- **Change theme tokens:** edit the `:root` and `.dark` blocks in `styles/index.css`; Tailwind
+  utilities and chart CSS variables update together.
+- **Add a provider method:** extend `DataProvider` in `data/types.ts`, then both `localProvider` and
+  `apiProvider`; TypeScript will flag either implementation if it is missed.

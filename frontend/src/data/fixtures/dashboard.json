@@ -1,0 +1,68 @@
+{
+  "customers": 4338,
+  "segments": 3,
+  "totalRevenue": 8887208.89,
+  "averageRevenue": 2048.69,
+  "medianRevenue": 668.57,
+  "algorithm": "K-Means",
+  "clusters": 3,
+  "stability": {
+    "verdict": "stable",
+    "verdictLabel": "Stable",
+    "recorded": 280,
+    "expected": 280,
+    "failed": 0,
+    "degraded": 0,
+    "pooledMeanAri": 0.9786946666666667,
+    "worstP05Ari": 0.951696,
+    "worstBandMeanAri": 0.932991,
+    "minClusterMeanJaccard": 0.982714
+  },
+  "referenceDate": "2011-12-10",
+  "clusterSizes": [
+    {
+      "cluster": 0,
+      "name": "moderately recent moderate frequency mid-value",
+      "customers": 2038,
+      "sharePct": 46.98,
+      "revenue": 1248631.53,
+      "revenueSharePct": 14.05
+    },
+    {
+      "cluster": 1,
+      "name": "lapsed infrequent low-value",
+      "customers": 980,
+      "sharePct": 22.59,
+      "revenue": 389084.99,
+      "revenueSharePct": 4.38
+    },
+    {
+      "cluster": 2,
+      "name": "recent frequent high-value",
+      "customers": 1320,
+      "sharePct": 30.43,
+      "revenue": 7249492.37,
+      "revenueSharePct": 81.57
+    }
+  ],
+  "rfm": {
+    "recency": {
+      "mean": 92.06,
+      "median": 50,
+      "p25": 17,
+      "p75": 141.75
+    },
+    "frequency": {
+      "mean": 4.27,
+      "median": 2,
+      "p25": 1,
+      "p75": 5
+    },
+    "monetary": {
+      "mean": 2048.69,
+      "median": 668.57,
+      "p25": 306.48,
+      "p75": 1660.6
+    }
+  }
+}
